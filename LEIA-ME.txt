@@ -1,0 +1,28 @@
+APP DE ALOJAMENTOS - COMO PUBLICAR (GitHub Pages, gratuito)
+
+Na internet fica só o programa. Os dados da obra ficam em cada celular/computador.
+
+1. Crie uma conta em https://github.com (e-mail e senha). Só você precisa de conta.
+2. No canto de cima, clique em "+" > "New repository".
+   - Repository name: alojamentos
+   - Marque "Public" e clique em "Create repository".
+3. Na página que abrir, clique no link "uploading an existing file".
+   Arraste os 6 arquivos desta pasta (index.html, sw.js, manifest.webmanifest,
+   icon-192.png, icon-512.png e este LEIA-ME.txt) e clique em "Commit changes".
+4. Vá em "Settings" > "Pages" (menu da esquerda).
+   Em "Branch", escolha "main" e "/ (root)" e clique em "Save".
+5. Espere 1 a 2 minutos e atualize a página. Aparece o endereço:
+   https://SEU-USUARIO.github.io/alojamentos/
+6. No celular (Chrome), abra esse endereço, toque no menu (três pontinhos)
+   e em "Adicionar à tela inicial" (ou "Instalar app").
+   Faça o mesmo no celular do encarregado. Ele não precisa de conta.
+7. No computador, use o mesmo endereço no Chrome ou no Edge.
+
+PARA ATUALIZAR O APP (quando eu mandar uma versão nova):
+   No GitHub, abra o repositório > "Add file" > "Upload files" > arraste o
+   index.html novo > "Commit changes". Os dados dos aparelhos não mudam.
+
+CUIDADOS:
+- Os dados ficam no navegador de cada aparelho. Não use "Limpar dados do site"
+  no Chrome. Envie "Enviar tudo" (Sincronizar) de vez em quando como cópia.
+- O repositório é público, mas contém só o programa, nenhum dado da obra.
