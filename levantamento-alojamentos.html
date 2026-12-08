@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3b4f2a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%233b4f2a%27/%3E%3Cpath d=%27M16 6l10 9h-3v10H9V15H6z%27 fill=%27white%27/%3E%3C/svg%3E">
+<title>Levantamento de Alojamentos</title>
+<style>
+:root{--bg:#f3f4f1;--card:#fff;--tx:#1d2320;--mut:#69706a;--bd:#dde1d8;--pri:#3b4f2a;--pri2:#2e3e21;--red:#b42318;--redbg:#fde8e7;--yel:#8a5a00;--yelbg:#fff3d1;--grn:#1d7a46;--grnbg:#e2f4e9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);font-size:15px;-webkit-tap-highlight-color:transparent}
+header{background:var(--pri);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;font-weight:650;flex:1}
+nav{display:flex;background:#fff;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+nav button{flex:1;background:none;border:none;padding:12px 8px;font-size:15px;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer;font-family:inherit}
+nav button.on{color:var(--pri);border-bottom-color:var(--pri);font-weight:650}
+main{max-width:900px;margin:0 auto;padding:14px 12px 100px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--pri);text-transform:uppercase;letter-spacing:.03em;display:flex;align-items:center;gap:8px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px;font-weight:600}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--bd);border-radius:8px;font-size:15px;font-family:inherit;background:#fff;color:var(--tx)}
+textarea{min-height:60px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.btn{background:var(--pri);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:15px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;justify-content:center;font-family:inherit}
+.btn.sec{background:#fff;color:var(--tx);border:1px solid var(--bd)}
+.btn.del{background:#fff;color:var(--red);border:1px solid #f1c4c0}
+.btn.sm{padding:6px 10px;font-size:13.5px}
+.btn.big{padding:15px 18px;font-size:17px;font-weight:650;width:100%}
+.btn.verde{background:var(--grn)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.muted{color:var(--mut)}.hint{font-size:12.5px;color:var(--mut);margin-top:6px}
+.casa{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--bd);border-radius:10px;background:#fff;margin-bottom:8px;cursor:pointer}
+.casa .m{flex:1}.casa b{display:block;font-size:16px}.casa small{color:var(--mut);display:block;margin-top:2px}
+.casa .n{font-size:13px;font-weight:700;color:var(--pri);background:#eef3ea;border-radius:20px;padding:4px 10px;white-space:nowrap}
+.qt{border:1px solid var(--bd);border-radius:10px;margin-bottom:12px;overflow:hidden;background:#fff}
+.qt .qh{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;padding:10px;background:#f6f8f4;border-bottom:1px solid var(--bd)}
+.qt .qh label{margin-top:0}
+.lt{padding:10px;border-bottom:1px dashed var(--bd)}
+.lt:last-child{border-bottom:none}
+.lt .lh{font-size:13px;font-weight:700;color:var(--pri);margin-bottom:4px;display:flex;gap:8px;align-items:center}
+.lt .g{display:grid;grid-template-columns:2fr 2fr 1fr 1.2fr 1.2fr;gap:6px}
+.lt input,.lt select{padding:8px 9px;font-size:14.5px}
+@media(max-width:640px){.lt .g{grid-template-columns:1fr 1fr}.lt .g .nm,.lt .g .fn{grid-column:1/-1}.qt .qh{grid-template-columns:1fr 1fr}.qt .qh .x{grid-column:1/-1}}
+.tag{font-size:11.5px;font-weight:700;border-radius:20px;padding:2px 8px}
+.t-livre{background:var(--grnbg);color:var(--grn)}.t-ocup{background:#e3eef7;color:#1f5f8b}.t-folga{background:var(--yelbg);color:var(--yel)}
+.warn{background:var(--yelbg);color:var(--yel);padding:9px 11px;border-radius:8px;font-size:13.5px;margin:8px 0}
+.info{background:#eef3ea;color:#2f4220;padding:9px 11px;border-radius:8px;font-size:13.5px;margin:8px 0}
+.fab{position:fixed;right:16px;bottom:16px;z-index:6;box-shadow:0 4px 14px rgba(0,0,0,.25);border-radius:30px;padding:14px 20px;font-size:16px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#1d2320;color:#fff;padding:11px 16px;border-radius:8px;font-size:14px;display:none;z-index:50;max-width:92vw;text-align:center}
+.vazio{text-align:center;color:var(--mut);padding:26px 10px}
+</style>
+</head>
+<body>
+<header><h1>🏠 Levantamento de Alojamentos</h1></header>
+<nav id="nav"><button data-t="casas" class="on">Casas</button><button data-t="cfg">Configurar</button></nav>
+<main id="main"></main>
+<datalist id="dlFuncoes"></datalist>
+<input type="file" id="fBk" accept=".json,application/json" style="display:none" onchange="restaurar(this)">
+<div id="toast"></div>
+<script>
+'use strict';
+const KEY='levantamentoAlojKT_v1';
+const FUNCOES=["AJUDANTE DE ELETRICISTA","AJUDANTE GERAL","ALMOXARIFE","ALMOXARIFE DE MATERIAIS","ANALISTA SOCIAL","ASSISTENTE ADMINISTRATIVO","ASSISTENTE DA QUALIDADE","ASSISTENTE DE MATERIAIS","ASSISTENTE DE PLANEJAMENTO","ASSISTENTE TECNICO DE ENGENHARIA","AUXILIAR ADMINISTRATIVO","AUXILIAR DE ALMOXARIFADO","AUXILIAR DE SERVICOS GERAIS","AUXILIAR DE TOPOGRAFIA","CALDEIREIRO","CARPINTEIRO","COMPRADOR","COORDENADOR DA QUALIDADE","COORDENADOR DE ENGENHARIA","COORDENADOR DE PLANEJAMENTO","DESENHISTA CADISTA","ELETRICISTA DE MANUTENCAO","ELETRICISTA F/C","ELETRICISTA MONTADOR","ENCANADOR INDUSTRIAL","ENCARREGADO ADMINISTRATIVO","ENCARREGADO CIVIL","ENCARREGADO DE ALMOXARIFADO","ENCARREGADO DE ANDAIME","ENCARREGADO DE ELETRICA","ENCARREGADO DE INSTRUMENTACAO","ENCARREGADO DE MATERIAIS","ENCARREGADO DE MECANICA","ENCARREGADO DE PINTURA","ENCARREGADO DE SERVICO DE APOIO A OBRA","ENCARREGADO DE SOLDA","ENCARREGADO DE TUBULACAO","ENGENHEIRO DE CONTRATO","ENGENHEIRO ELETRICISTA","ENGENHEIRO DE SEGURANCA DO TRABALHO","FERRAMENTEIRO","INSPETOR DE EQUIPAMENTOS","INSPETOR DE LIQUIDO PENETRANTE (LP)","INSPETOR DE SOLDA N1","INSPETOR DIMENSIONAL","INSTRUMENTISTA","MECANICO AJUSTADOR","MECANICO MONTADOR","MONTADOR DE ANDAIME","MOTORISTA","OPERADOR DE GUINDASTE","OPERADOR DE MANIPULADOR","OPERADOR DE MUNK","OPERADOR DE RETROESCAVADEIRA","PEDREIRO","PINTOR INDUSTRIAL","PROJETISTA CADISTA","RIGGER","SINALEIRO","SOLDADOR ACO LIGA","SOLDADOR ER","SOLDADOR RX","SOLDADOR TIG/ER","SUPERVISOR DE PLANEJAMENTO","SUPERVISOR ADMINISTRATIVO","SUPERVISOR DA QUALIDADE","SUPERVISOR DE ELETRICA","SUPERVISOR DE INSTRUMENTACAO","SUPERVISOR DE MATERIAL","SUPERVISOR DE MECANICA","SUPERVISOR DE MONTAGEM","SUPERVISOR DE SOLDA","TECNICO DE SEGURANCA DO TRABALHO","TECNICO DE SEGURANCA DO TRABALHO JR","TECNICO(A) DE ENFERMAGEM DO TRABALHO","TECNICO DE DOCUMENTACAO","TECNICO DA QUALIDADE","TECNICO DE LPS","TECNICO DE MATERIAL","TECNICO DE MEIO AMBIENTE","TECNICO DE PLANEJAMENTO","TOPOGRAFO","TUBISTA","VIGIA"];
+const TIPOS={individual:['INDIVIDUAL',1],duplo:['DUPLO',2],triplo:['TRIPLO',3],quadruplo:['QUÁDRUPLO',4]};
+let S,TAB='casas',CASA=null;
+
+/* ---------- Base ---------- */
+function pad(n){return String(n).padStart(2,'0');}
+function hoje(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function fd(i){if(!i)return '';const [y,m,d]=String(i).slice(0,10).split('-');return d+'/'+m+'/'+y;}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function semAcento(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'');}
+function nomeFmt(s){return semAcento(s).toUpperCase().replace(/[^A-Z0-9'()\/\- ]+/g,' ').replace(/\s+/g,' ').trim();}
+function cidadeFmt(s){s=nomeFmt(s).replace(/\s*[-\/]\s*([A-Z]{2})$/,'-$1');return s;}
+function digitos(s){return String(s||'').replace(/\D/g,'');}
+function toast(m,ms){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',ms||3200);}
+function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}d=d&&typeof d==='object'?d:{};
+  d.config=Object.assign({nome:'',v:1},d.config||{});d.casas=Array.isArray(d.casas)?d.casas:[];return d;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('Não foi possível salvar neste aparelho.');}}
+function casa(id){return S.casas.find(c=>c.id===id);}
+function novoLeito(){return {nome:'',funcao:'',matricula:'',situacao:'ocup',entrada:''};}
+function ajustarLeitos(q){const n=TIPOS[q.tipo]?TIPOS[q.tipo][1]:1;while(q.leitos.length<n)q.leitos.push(novoLeito());
+  while(q.leitos.length>n&&!q.leitos[q.leitos.length-1].nome)q.leitos.pop();}
+function contar(c){let l=0,o=0,f=0;c.quartos.forEach(q=>q.leitos.forEach(x=>{l++;if(x.nome){x.situacao==='folga'?f++:o++;}}));return {q:c.quartos.length,l,o,f,livre:l-o-f};}
+
+/* ---------- Navegação ---------- */
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;TAB=b.dataset.t;CASA=null;render();});
+function render(){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));
+  document.getElementById('main').innerHTML=TAB==='cfg'?vCfg():(CASA?vCasa(casa(CASA)):vCasas());window.scrollTo(0,0);}
+
+/* ---------- Lista de casas ---------- */
+function vCasas(){const t={q:0,l:0,o:0,f:0,livre:0};S.casas.forEach(c=>{const r=contar(c);Object.keys(t).forEach(k=>t[k]+=r[k]);});
+  const l=[...S.casas].sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR',{numeric:true}));
+  return `${!S.config.nome?`<div class="warn">Antes de começar, escreva seu nome em <a href="#" onclick="TAB='cfg';render();return false"><b>Configurar</b></a>.</div>`:''}
+  <div class="card"><h2>📊 Mandar para o RH</h2><p style="margin-top:0">${S.casas.length} casa${S.casas.length!==1?'s':''} · ${t.l} leitos · <b>${t.o}</b> no alojamento · ${t.f} de folga · ${t.livre} livre${t.livre!==1?'s':''}</p>
+  <button class="btn big verde" onclick="gerarExcel()" ${S.casas.length?'':'disabled'}>📤 Gerar Excel e enviar</button>
+  <p class="hint">No celular abre o compartilhamento: escolha o WhatsApp e a conversa do RH. No computador, o arquivo vai para Downloads.</p></div>
+  <div class="card"><h2>Casas<span class="sp"></span><button class="btn sm" onclick="novaCasa()">+ Nova casa</button></h2>
+  ${l.length?l.map(c=>{const r=contar(c);return `<div class="casa" onclick="abrirCasa('${c.id}')"><div class="m"><b>${esc(c.nome||'(sem nome)')}</b><small>${esc([c.endereco,c.bairro].filter(Boolean).join(' · ')||'Sem endereço')}</small><small>${r.q} quarto${r.q!==1?'s':''} · ${r.l} leitos · ${r.o} no alojamento${r.f?` · ${r.f} de folga`:''}</small></div><span class="n">${r.livre} livre${r.livre!==1?'s':''}</span></div>`;}).join(''):'<div class="vazio">Nenhuma casa ainda.<br>Toque em <b>+ Nova casa</b>.</div>'}</div>
+  <button class="btn fab" onclick="novaCasa()">+ Casa</button>`;}
+function novaCasa(){const c={id:uid(),nome:'',endereco:'',bairro:'',cidade:'QUERENCIA-MT',responsavel:'',telefone:'',entrega:'',obs:'',quartos:[],alterado:new Date().toISOString()};
+  S.casas.push(c);addQuarto(c,'duplo',true);save();CASA=c.id;render();setTimeout(()=>{const e=document.getElementById('c_nome');if(e)e.focus();},50);}
+function abrirCasa(id){CASA=id;render();}
+
+/* ---------- Casa ---------- */
+function vCasa(c){if(!c){CASA=null;return vCasas();}const r=contar(c);
+  const tipoOpt=t=>Object.entries(TIPOS).map(([k,v])=>`<option value="${k}" ${k===t?'selected':''}>${v[0]} (${v[1]} leito${v[1]>1?'s':''})</option>`).join('');
+  return `<div class="bar" style="margin-bottom:10px"><button class="btn sec" onclick="fecharCasa()">← Voltar</button><span class="sp"></span><span class="muted" style="font-size:13px">Salva sozinho</span></div>
+  <div class="card"><h2>Dados da casa</h2><div class="grid2">
+  <div><label>Nome / número da casa *</label><input id="c_nome" value="${esc(c.nome)}" placeholder="Ex.: CASA 12" oninput="setC('nome',this.value)" onblur="this.value=nomeFmt(this.value);setC('nome',this.value)"></div>
+  <div><label>Data de entrega da casa</label><input type="date" value="${esc(c.entrega)}" onchange="setC('entrega',this.value)"></div>
+  <div><label>Endereço</label><input value="${esc(c.endereco)}" oninput="setC('endereco',this.value)"></div>
+  <div><label>Bairro</label><input value="${esc(c.bairro)}" oninput="setC('bairro',this.value)"></div>
+  <div><label>Cidade</label><input value="${esc(c.cidade)}" placeholder="QUERENCIA-MT" oninput="setC('cidade',this.value)" onblur="this.value=cidadeFmt(this.value);setC('cidade',this.value)"></div>
+  <div><label>Responsável pela casa (locadora)</label><input value="${esc(c.responsavel)}" oninput="setC('responsavel',this.value)" onblur="this.value=nomeFmt(this.value);setC('responsavel',this.value)"></div>
+  <div><label>Telefone do responsável</label><input inputmode="tel" value="${esc(c.telefone)}" oninput="setC('telefone',this.value)"></div>
+  <div><label>Observação</label><input value="${esc(c.obs)}" oninput="setC('obs',this.value)"></div></div></div>
+  <div class="card"><h2>Quartos e moradores<span class="sp"></span><span class="muted" style="font-size:12.5px;text-transform:none;letter-spacing:0">${r.o} no aloj. · ${r.livre} livre${r.livre!==1?'s':''}</span></h2>
+  ${c.quartos.map((q,qi)=>`<div class="qt"><div class="qh"><div><label>Quarto</label><input value="${esc(q.nome)}" oninput="setQ(${qi},'nome',this.value)" onblur="this.value=this.value.toUpperCase().trim();setQ(${qi},'nome',this.value)"></div>
+    <div><label>Tipo</label><select onchange="setTipo(${qi},this.value)">${tipoOpt(q.tipo)}</select></div><div class="x"><button class="btn del sm" onclick="delQuarto(${qi})">Excluir</button></div></div>
+    ${q.leitos.map((x,li)=>`<div class="lt"><div class="lh">Leito ${li+1} ${x.nome?(x.situacao==='folga'?'<span class="tag t-folga">De folga</span>':'<span class="tag t-ocup">Ocupado</span>'):'<span class="tag t-livre">Livre</span>'}</div><div class="g">
+      <div class="nm"><input placeholder="Nome do morador (vazio = livre)" value="${esc(x.nome)}" oninput="setL(${qi},${li},'nome',this.value)" onblur="this.value=nomeFmt(this.value);setL(${qi},${li},'nome',this.value,!!this.closest('.lt').querySelector('.fn')!==!!this.value)"></div>
+      ${x.nome?`<div class="fn"><input placeholder="Função" list="dlFuncoes" value="${esc(x.funcao)}" oninput="setL(${qi},${li},'funcao',this.value)" onblur="this.value=nomeFmt(this.value);setL(${qi},${li},'funcao',this.value)"></div>
+      <div><input placeholder="Matrícula" inputmode="numeric" value="${esc(x.matricula)}" oninput="this.value=digitos(this.value);setL(${qi},${li},'matricula',this.value)"></div>
+      <div><select onchange="setL(${qi},${li},'situacao',this.value,true)"><option value="ocup" ${x.situacao!=='folga'?'selected':''}>No alojamento</option><option value="folga" ${x.situacao==='folga'?'selected':''}>De folga</option></select></div>
+      <div><input type="date" title="Data de entrada no alojamento" aria-label="Data de entrada" value="${esc(x.entrada)}" onchange="setL(${qi},${li},'entrada',this.value)"></div>`:''}</div></div>`).join('')}</div>`).join('')}
+  <div class="bar"><button class="btn sec" onclick="addQuarto(casa(CASA))">+ Quarto</button></div>
+  <p class="hint">Leito sem nome = livre. A data é a de entrada no alojamento (se souber).</p></div>
+  <div class="bar"><button class="btn" onclick="fecharCasa()">✓ Pronto</button><span class="sp"></span><button class="btn del" onclick="delCasa()">Excluir casa</button></div>`;}
+function tocar(c){c.alterado=new Date().toISOString();save();}
+function setC(k,v){const c=casa(CASA);c[k]=v;tocar(c);}
+function setQ(qi,k,v){const c=casa(CASA);c.quartos[qi][k]=v;tocar(c);}
+function setL(qi,li,k,v,redesenhar){const c=casa(CASA);const x=c.quartos[qi].leitos[li];x[k]=v;tocar(c);if(redesenhar){const y=window.scrollY;render();window.scrollTo(0,y);}}
+function setTipo(qi,t){const c=casa(CASA),q=c.quartos[qi];const n=TIPOS[t][1];const ocup=q.leitos.slice(n).filter(x=>x.nome);
+  if(ocup.length&&!confirm(`O quarto vai ficar com ${n} leito(s). ${ocup.map(x=>x.nome).join(', ')} vai(ão) para o fim da lista, num leito a mais. Continuar?`)){render();return;}
+  q.tipo=t;ajustarLeitos(q);tocar(c);const y=window.scrollY;render();window.scrollTo(0,y);}
+function addQuarto(c,tipo,silencioso){const q={nome:'Q'+(c.quartos.length+1),tipo:tipo||(c.quartos.length?c.quartos[c.quartos.length-1].tipo:'duplo'),leitos:[]};ajustarLeitos(q);c.quartos.push(q);tocar(c);if(!silencioso){const y=window.scrollY;render();window.scrollTo(0,y);}}
+function delQuarto(qi){const c=casa(CASA),q=c.quartos[qi];const n=q.leitos.filter(x=>x.nome).length;if(!confirm(`Excluir o quarto ${q.nome}${n?` e os ${n} morador(es) dele`:''}?`))return;c.quartos.splice(qi,1);tocar(c);render();}
+function delCasa(){const c=casa(CASA);if(!confirm(`Excluir a casa ${c.nome||'(sem nome)'} e todos os quartos dela?`))return;S.casas=S.casas.filter(x=>x!==c);save();CASA=null;render();}
+function fecharCasa(){const c=casa(CASA);if(c&&!c.nome){toast('Escreva o nome ou número da casa.');const e=document.getElementById('c_nome');if(e)e.focus();return;}CASA=null;render();}
+
+/* ---------- Excel (xlsx sem biblioteca) ---------- */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipStore(files){const enc=new TextEncoder();const parts=[],cen=[];let off=0;const d=new Date();
+  const dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+  for(const [nome,txt] of files){const nb=enc.encode(nome),data=enc.encode(txt),crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nb.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),nb,data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+data.length;}
+  const csz=cen.reduce((s,x)=>s+x.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,csz,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});}
+function xe(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');}
+function colL(i){let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;}
+function folha(linhas,larg){const rows=linhas.map((r,ri)=>`<row r="${ri+1}">${r.map((v,ci)=>{const ref=colL(ci)+(ri+1);const st=ri===0?' s="1"':'';
+    if(typeof v==='number')return `<c r="${ref}"${st}><v>${v}</v></c>`;return `<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${xe(v)}</t></is></c>`;}).join('')}</row>`).join('');
+  const last=colL(linhas[0].length-1)+linhas.length;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${larg.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`;}
+function montarXlsx(abas){const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${abas.map((a,i)=>`<sheet name="${xe(a.nome)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`;
+  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${abas.map((a,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${abas.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+  const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${abas.map((a,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`;
+  const root=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+  const sty=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF3B4F2A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const files=[['[Content_Types].xml',ct],['_rels/.rels',root],['xl/workbook.xml',wb],['xl/_rels/workbook.xml.rels',rels],['xl/styles.xml',sty]];
+  abas.forEach((a,i)=>files.push([`xl/worksheets/sheet${i+1}.xml`,folha(a.linhas,a.larg)]));return zipStore(files);}
+function dadosExcel(){const casas=[...S.casas].sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR',{numeric:true}));
+  const mor=[['CASA','QUARTO','TIPO','LEITO','NOME','FUNCAO','MATRICULA','SITUACAO','DATA ENTRADA','ENDERECO']];
+  const cs=[['CASA','ENDERECO','BAIRRO','CIDADE','RESPONSAVEL','TELEFONE','DATA ENTREGA','QUARTOS','LEITOS','NO ALOJAMENTO','DE FOLGA','LIVRES','OBS']];
+  casas.forEach(c=>{const r=contar(c);cs.push([c.nome,c.endereco,c.bairro,c.cidade,c.responsavel,c.telefone,fd(c.entrega),r.q,r.l,r.o,r.f,r.livre,c.obs]);
+    c.quartos.forEach(q=>q.leitos.forEach((x,li)=>mor.push([c.nome,q.nome,TIPOS[q.tipo][0],li+1,x.nome||'LIVRE',x.nome?x.funcao:'',x.nome?x.matricula:'',x.nome?(x.situacao==='folga'?'DE FOLGA':'NO ALOJAMENTO'):'LIVRE',x.nome?fd(x.entrada):'',c.endereco])));});
+  const info=[['LEVANTAMENTO DE ALOJAMENTOS',''],['Preenchido por',S.config.nome],['Data',fd(hoje())+' '+new Date().toTimeString().slice(0,5)],['Casas',casas.length],['Leitos',mor.length-1]];
+  return [{nome:'MORADORES',linhas:mor,larg:[14,10,12,7,38,30,12,16,14,34]},{nome:'CASAS',linhas:cs,larg:[14,34,18,16,26,16,14,9,9,15,10,9,30]},{nome:'INFO',linhas:info,larg:[22,34]}];}
+async function gerarExcel(){if(!S.config.nome){toast('Escreva seu nome em Configurar.');TAB='cfg';render();return;}
+  const semNome=S.casas.filter(c=>!c.nome).length;if(semNome){toast('Tem casa sem nome. Abra e preencha.');return;}
+  const semFuncao=[];S.casas.forEach(c=>c.quartos.forEach(q=>q.leitos.forEach(x=>{if(x.nome&&!x.funcao)semFuncao.push(x.nome);})));
+  if(semFuncao.length&&!confirm(`${semFuncao.length} morador(es) sem função (ex.: ${semFuncao.slice(0,3).join(', ')}). Gerar assim mesmo?`))return;
+  const blob=montarXlsx(dadosExcel());const nome=`LEVANTAMENTO ALOJAMENTOS - ${S.config.nome} - ${fd(hoje()).replace(/\//g,'-')}.xlsx`;
+  const file=new File([blob],nome,{type:blob.type});let ok=false;
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Levantamento de alojamentos',text:`Levantamento de alojamentos · ${S.config.nome}`});ok=true;}}catch(e){if(e&&e.name==='AbortError'){toast('Envio cancelado.');return;}}
+  if(!ok){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
+  S.config.ultimoExcel=new Date().toISOString();save();toast(ok?'Excel enviado.':'Excel salvo em Downloads. Mande pelo WhatsApp.',4500);}
+
+/* ---------- Configurar ---------- */
+function vCfg(){return `<div class="card"><h2>Quem preenche</h2><label>Seu nome *</label><input value="${esc(S.config.nome)}" oninput="S.config.nome=this.value;save()" onblur="this.value=nomeFmt(this.value);S.config.nome=this.value;save()"></div>
+  <div class="card"><h2>Cópia de segurança</h2><p style="margin-top:0">Os dados ficam só neste aparelho. Se for trocar de celular, baixe a cópia e abra no outro.</p>
+  <div class="bar"><button class="btn sec" onclick="backup()">Baixar cópia</button><button class="btn sec" onclick="document.getElementById('fBk').click()">Abrir cópia</button></div>
+  ${S.config.ultimoExcel?`<p class="hint">Último Excel gerado: ${fd(S.config.ultimoExcel)} ${S.config.ultimoExcel.slice(11,16)}</p>`:''}</div>
+  <div class="card"><h2>Sobre</h2><p class="muted" style="margin:0">Preencha as casas, os quartos e quem está em cada leito. Depois toque em <b>Gerar Excel e enviar</b> e mande para o RH pelo WhatsApp. Pode mandar quantas vezes quiser: o RH atualiza o controle com o Excel mais recente.</p></div>`;}
+function backup(){const b=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`levantamento-alojamentos-copia-${hoje()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
+function restaurar(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.casas))throw 0;
+  let n=0,a=0;d.casas.forEach(c=>{const ex=casa(c.id);if(!ex){S.casas.push(c);n++;}else if((c.alterado||'')>(ex.alterado||'')){Object.assign(ex,c);a++;}});
+  if(!S.config.nome&&d.config&&d.config.nome)S.config.nome=d.config.nome;save();render();toast(`${n} casa(s) nova(s), ${a} atualizada(s). Nada foi apagado.`,4500);}catch(e){toast('Arquivo não reconhecido.');}inp.value='';};r.readAsText(f);}
+
+/* ---------- Início ---------- */
+document.getElementById('dlFuncoes').innerHTML=FUNCOES.map(f=>`<option value="${esc(f)}">`).join('');
+S=load();render();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+</script>
+</body>
+</html>
