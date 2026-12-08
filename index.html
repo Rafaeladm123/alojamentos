@@ -530,6 +530,8 @@ function vSync(){const k=S.config;const desde=k.ultimoEnvio;const n=desde?TABS.r
   return `${admin()?`<div class="card"><h2>📲 Mandar para o encarregado por link</h2><p style="margin-top:0">O jeito mais fácil: ele só toca no link no WhatsApp e o app dele se atualiza sozinho (casas, quartos, pessoas e quem está em cada leito). <b>Sem preços.</b></p>
   <div class="bar"><button class="btn" onclick="enviarLink(true)">Mandar tudo (primeira vez)</button><button class="btn sec" onclick="enviarLink(false)">Mandar só as novidades</button></div>
   <p class="hint"><a href="#" onclick="enviarLink(true,true);return false">Copiar a mensagem com o link</a> (para colar no WhatsApp do computador)</p></div>`:''}
+  ${admin()?`<div class="card"><h2>📊 Excel do levantamento</h2><p style="margin-top:0">Abra o Excel que o encarregado gerou no app <b>Levantamento de Alojamentos</b>. Antes de gravar, o app mostra o que vai mudar.</p>
+  <label class="btn" style="display:inline-block;color:#fff;margin:0">Escolher o Excel recebido<input type="file" style="display:none" onchange="lerExcelLev(this)"></label></div>`:''}
   <div class="card"><h2>📥 Mensagem do ${admin()?'encarregado':'administrador'}</h2><p style="margin-top:0">No WhatsApp, segure a mensagem que tem o código, toque em <b>Copiar</b> e depois toque no botão abaixo. Pode copiar várias mensagens de uma vez.</p>
   <button class="btn" onclick="colarELer()">Colar e ler a mensagem</button>
   <textarea id="cl_txt" placeholder="Ou cole aqui (segure e toque em Colar)" style="margin-top:8px;min-height:70px"></textarea><div style="margin-top:6px"><button class="btn sec sm" onclick="lerCaixa()">Ler o texto colado</button></div></div>
@@ -566,6 +568,76 @@ async function mesclarPacote(p){if(!p||p.app!=='alojamentosKT'||!p.t)throw 0;
 function msgReceb(r){return `Recebido de ${r.de}: ${r.novos} novo${r.novos!==1?'s':''}, ${r.atual} atualizado${r.atual!==1?'s':''}${r.ign?`, ${r.ign} já estava${r.ign!==1?'m':''} aqui`:''}.`;}
 function receber(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const p=JSON.parse(r.result);const x=await mesclarPacote(p);render();toast(msgReceb(x),5000);
   }catch(e){toast('Este arquivo não é uma atualização do app de alojamentos.');}inp.value='';};r.readAsText(f);}
+
+/* ===================== Importar Excel do levantamento ===================== */
+async function lerZip(buf){const dv=new DataView(buf),u8=new Uint8Array(buf);let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-66000);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break;}}if(e<0)throw new Error('zip');
+  const n=dv.getUint16(e+10,true);let o=dv.getUint32(e+16,true);const out={};const td=new TextDecoder();
+  for(let k=0;k<n;k++){const met=dv.getUint16(o+10,true),csz=dv.getUint32(o+20,true),nl=dv.getUint16(o+28,true),xl=dv.getUint16(o+30,true),cl=dv.getUint16(o+32,true),lo=dv.getUint32(o+42,true);const nome=td.decode(u8.subarray(o+46,o+46+nl));o+=46+nl+xl+cl;
+    const ini=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);const raw=u8.subarray(ini,ini+csz);
+    out[nome]=async()=>{let b=raw;if(met===8)b=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());else if(met!==0)throw new Error('met');return td.decode(b);};}
+  return out;}
+async function lerXlsx(buf){const z=await lerZip(buf);const P=t=>new DOMParser().parseFromString(t,'application/xml');
+  const ss=[];if(z['xl/sharedStrings.xml']){P(await z['xl/sharedStrings.xml']()).querySelectorAll('si').forEach(si=>ss.push([...si.getElementsByTagName('t')].map(t=>t.textContent).join('')));}
+  const wb=P(await z['xl/workbook.xml']());const rels=P(await z['xl/_rels/workbook.xml.rels']());const rm={};[...rels.getElementsByTagName('Relationship')].forEach(r=>rm[r.getAttribute('Id')]=r.getAttribute('Target'));
+  const res={};for(const sh of [...wb.getElementsByTagName('sheet')]){const rid=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');let t=rm[rid]||'';t=t.replace(/^\/?xl\//,'').replace(/^\//,'');const f=z['xl/'+t];if(!f)continue;
+    const doc=P(await f());const rows=[];[...doc.getElementsByTagName('row')].forEach(r=>{const ri=Number(r.getAttribute('r'))-1;const lin=[];[...r.getElementsByTagName('c')].forEach(c=>{const ref=c.getAttribute('r')||'';const L=ref.replace(/\d+/g,'');let ci=0;for(const ch of L)ci=ci*26+ch.charCodeAt(0)-64;ci--;
+      const tp=c.getAttribute('t');let v='';if(tp==='inlineStr')v=[...c.getElementsByTagName('t')].map(t=>t.textContent).join('');else{const ve=c.getElementsByTagName('v')[0];v=ve?ve.textContent:'';if(tp==='s')v=ss[Number(v)]||'';}lin[ci]=v;});rows[ri]=lin;});
+    res[normTxt(sh.getAttribute('name'))]=rows.filter(Boolean).map(r=>Array.from(r,x=>x??''));}
+  return res;}
+function dataLev(v){v=String(v||'').trim();if(!v)return '';let m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return `${m[3]}-${pad(m[2])}-${pad(m[1])}`;m=v.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];
+  if(/^\d{5}(\.\d+)?$/.test(v))return new Date(Date.UTC(1899,11,30)+Math.floor(Number(v))*864e5).toISOString().slice(0,10);return '';}
+function tabela(rows){if(!rows||!rows.length)return [];const h=rows[0].map(normTxt);return rows.slice(1).filter(r=>r.some(x=>String(x).trim())).map(r=>{const o={};h.forEach((k,i)=>o[k]=String(r[i]??'').trim());return o;});}
+let LEV=null;
+function lerExcelLev(inp){const f=inp.files[0];inp.value='';if(!f)return;const r=new FileReader();r.onload=async()=>{try{const x=await lerXlsx(r.result);if(!x.moradores)throw new Error('aba');LEV={casas:tabela(x.casas),mor:tabela(x.moradores),info:tabela(x.info),arq:f.name};planoLev();}
+  catch(e){toast('Não consegui ler este Excel. Ele precisa ter a aba MORADORES (gerada pelo app de levantamento).',7000);}};r.readAsArrayBuffer(f);}
+function tipoLev(t){t=normTxt(t);return t.startsWith('indiv')?'individual':t.startsWith('dupl')?'duplo':t.startsWith('tripl')?'triplo':t.startsWith('quad')?'quadruplo':'';}
+function planoLev(){calcEstado();const P={casasN:[],casasA:[],quartosN:[],colabsN:[],movs:[],fora:[],avisos:[]};const CA={},QA={},CO={};
+  const achaCasa=n=>{const k=normTxt(n);if(CA[k])return CA[k];const a=vivos('aloj').find(x=>normTxt(x.nome)===k);return a?{id:a.id,existe:a}:null;};
+  LEV.casas.forEach(c=>{const nome=nomeFmt(c.casa);if(!nome)return;const ex=achaCasa(nome);const d={nome,endereco:c.endereco||'',bairro:c.bairro||'',cidade:c.cidade?nomeFmt(c.cidade).replace(/\s*-\s*/,'-'):'',contato:c.responsavel?nomeFmt(c.responsavel):'',telefone:c.telefone||'',entrega:dataLev(c.dataentrega),obs:c.obs||''};
+    if(!ex){const o={id:'novo',dados:Object.assign(d,{entrega:d.entrega||hoje()})};CA[normTxt(nome)]=o;P.casasN.push(o);}
+    else if(ex.existe){const mud={};Object.keys(d).forEach(k=>{if(d[k]&&!ex.existe[k])mud[k]=d[k];});if(Object.keys(mud).length)P.casasA.push({a:ex.existe,mud});}});
+  const casasNoExcel=new Set();const pessoasNoExcel=new Set();
+  LEV.mor.forEach(m=>{const cn=nomeFmt(m.casa);if(!cn)return;let ca=achaCasa(cn);if(!ca){ca={id:'novo',dados:{nome:cn,entrega:hoje(),endereco:m.endereco||''}};CA[normTxt(cn)]=ca;P.casasN.push(ca);}
+    casasNoExcel.add(normTxt(cn));const qn=String(m.quarto||'').toUpperCase().trim()||'Q?';const leito=Number(m.leito)||1;const tipo=tipoLev(m.tipo)||'duplo';
+    const qk=normTxt(cn)+'|'+normTxt(qn);let q=QA[qk];if(!q){const ex=ca.existe?quartosDe(ca.existe.id).find(x=>normTxt(x.nome)===normTxt(qn)):null;q=ex?{existe:ex,leitos:Number(ex.leitos)}:{novo:true,casa:ca,dados:{nome:qn,tipo,leitos:Math.max(TIPOS_Q[tipo].n,leito),mo:''}};QA[qk]=q;if(q.novo)P.quartosN.push(q);}
+    if(q.novo)q.dados.leitos=Math.max(q.dados.leitos,leito);else if(leito>q.leitos){q.leitos=leito;q.aumentar=leito;}
+    const nome=nomeFmt(m.nome);const sit=normTxt(m.situacao);if(!nome||nome==='LIVRE'||sit==='livre')return;
+    const mat=String(m.matricula||'').replace(/\D/g,'');const ck=mat||normTxt(nome);let c=CO[ck];
+    if(!c){const ex=vivos('colabs').find(x=>(mat&&x.matricula===mat)||normTxt(x.nome)===normTxt(nome));c=ex?{existe:ex}:{novo:true,dados:{nome,matricula:mat,funcao:nomeFmt(m.funcao),telefone:''}};CO[ck]=c;if(c.novo)P.colabsN.push(c);
+      else if(m.funcao&&!ex.funcao)P.avisos.push({colab:ex,funcao:nomeFmt(m.funcao)});}
+    if(c.existe)pessoasNoExcel.add(c.existe.id);
+    const quer=sit==='defolga'?'folga':'ocup';const dt=dataLev(m.dataentrada);
+    if(c.existe&&q.existe){const s=situacaoColab(c.existe.id);if(s.m&&s.m.quartoId===q.existe.id&&Number(s.m.leito)===leito&&s.st===quer)return;}
+    P.movs.push({c,q,leito,quer,data:dt});});
+  vivos('colabs').forEach(c=>{const s=situacaoColab(c.id);if(!['ocup','folga','res'].includes(s.st)||pessoasNoExcel.has(c.id))return;const a=aloj(quarto(s.m.quartoId).alojId);if(casasNoExcel.has(normTxt(a.nome)))P.fora.push({c,txt:s.txt});});
+  LEV.P=P;const ok=LEV.info.find(x=>normTxt(Object.values(x)[0])==='preenchidopor');const por=ok?Object.values(ok)[1]:'';
+  const li=a=>a.length?`<ul style="margin:4px 0 0;padding-left:18px">${a.slice(0,40).map(x=>`<li>${x}</li>`).join('')}${a.length>40?`<li>… e mais ${a.length-40}</li>`:''}</ul>`:'';
+  const nm={ocup:'no alojamento',folga:'de folga'};
+  const nada=!P.casasN.length&&!P.casasA.length&&!P.quartosN.length&&!P.colabsN.length&&!P.movs.length&&!P.avisos.length;
+  dlg('Excel do levantamento',`<div class="info">${esc(LEV.arq)}${por?` · preenchido por <b>${esc(por)}</b>`:''}</div>
+  ${nada?'<p><b>Nada a atualizar.</b> O controle já está igual ao Excel.</p>':''}
+  ${P.casasN.length?`<div class="sec-t">Casas novas (${P.casasN.length})</div>${li(P.casasN.map(c=>esc(c.dados.nome)))}`:''}
+  ${P.casasA.length?`<div class="sec-t">Casas com dados completados (${P.casasA.length})</div>${li(P.casasA.map(c=>esc(c.a.nome)+': '+esc(Object.keys(c.mud).join(', '))))}`:''}
+  ${P.quartosN.length?`<div class="sec-t">Quartos novos (${P.quartosN.length})</div>${li(P.quartosN.map(q=>esc(q.casa.dados?q.casa.dados.nome:q.casa.existe.nome)+' · '+esc(q.dados.nome)+' · '+TIPOS_Q[q.dados.tipo].t))}`:''}
+  ${P.colabsN.length?`<div class="sec-t">Pessoas novas no cadastro (${P.colabsN.length})</div>${li(P.colabsN.map(c=>esc(c.dados.nome)+(c.dados.funcao?' · '+esc(c.dados.funcao):'')))}`:''}
+  ${P.movs.length?`<div class="sec-t">Lançamentos no mapa de leitos (${P.movs.length})</div>${li(P.movs.map(m=>`${esc((m.c.existe||m.c.dados).nome)} → ${esc(m.q.existe?aloj(m.q.existe.alojId).nome+' · '+m.q.existe.nome:(m.q.casa.dados?m.q.casa.dados.nome:m.q.casa.existe.nome)+' · '+m.q.dados.nome)} · leito ${m.leito} (${nm[m.quer]})`))}`:''}
+  ${P.fora.length?`<div class="warn" style="margin-top:12px">⚠ ${P.fora.length} pessoa(s) estão no seu controle nessas casas, mas <b>não aparecem no Excel</b>. Confira e, se for o caso, registre a saída:${li(P.fora.map(f=>esc(f.c.nome)+' · '+esc(f.txt)))}</div>`:''}`,
+  `<button class="btn sec" onclick="fecharDlg()">${nada?'Fechar':'Cancelar'}</button>${nada?'':`<button class="btn" onclick="aplicarLev()">Atualizar o controle</button>`}`,true);}
+function aplicarLev(){const P=LEV.P;let n=0;
+  P.casasN.forEach(c=>{const a=novo('aloj',c.dados);c.existe=a;c.id=a.id;n++;});
+  P.casasA.forEach(c=>{alterar(c.a,c.mud);n++;});
+  P.quartosN.forEach(q=>{const aid=q.casa.existe.id;q.existe=novo('quartos',Object.assign({alojId:aid,inicio:'',fim:''},q.dados));n++;});
+  P.colabsN.forEach(c=>{c.existe=novo('colabs',c.dados);n++;});
+  P.avisos.forEach(a=>{alterar(a.colab,{funcao:a.funcao});n++;});
+  calcEstado();
+  P.movs.forEach(m=>{const cid=m.c.existe.id,qid=m.q.existe.id;const q=quarto(qid);if(Number(q.leitos)<m.leito)alterar(q,{leitos:m.leito});
+    const s=situacaoColab(cid);const ult=s.m?s.m.data:'';let d=m.data||hoje();if(ult&&d<ult)d=hoje()<ult?ult:hoje();
+    const mesmo=s.m&&s.m.quartoId===qid&&Number(s.m.leito)===m.leito&&['ocup','folga','res'].includes(s.st);
+    const base={colabId:cid,quartoId:qid,leito:m.leito,data:d,prevista:'',obs:'Excel do levantamento'};
+    if(m.quer==='ocup'){novo('movs',Object.assign({},base,{tipo:mesmo&&s.st==='folga'?'retorno':'entrada'}));}
+    else{if(!(mesmo&&s.st==='ocup'))novo('movs',Object.assign({},base,{tipo:'entrada'}));const f=novo('movs',Object.assign({},base,{tipo:'folga'}));f.criado=new Date(Date.now()+1).toISOString();}
+    calcEstado();n++;});
+  save();fecharDlg();render();toast(`Controle atualizado com o Excel: ${n} alteraç${n!==1?'ões':'ão'}.`,5000);LEV=null;}
 
 /* ===================== Modo simples: mensagens e links ===================== */
 async function codificar(o){const s=JSON.stringify(o);let by=new TextEncoder().encode(s),z='0';
